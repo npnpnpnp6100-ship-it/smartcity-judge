@@ -2,6 +2,11 @@
   publish = "public"
   functions = "netlify/functions"
 
+# 관리자 PIN은 서버(함수)에서만 읽는 값이라 비밀 값 검사에서 뺍니다.
+# (짧은 숫자 PIN이 다른 파일 속 숫자와 겹쳐 배포가 멈추는 것을 막음)
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "ADMIN_PIN"
+
 # 주소/admin 으로 관리자 화면 열기
 [[redirects]]
   from = "/admin"
