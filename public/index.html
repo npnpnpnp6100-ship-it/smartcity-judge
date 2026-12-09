@@ -227,6 +227,8 @@ async function pull(){
   dot('on','서버 연결됨');note('');
  }catch(e){
   if(e.status===401){PIN='';try{sessionStorage.removeItem('sj-pin')}catch(_){}S.admin=false;S.pinErr='PIN이 맞지 않아요.'}
+  else if(e.status&&String(e.message).includes('ADMIN_PIN')){dot('bad','관리자 PIN 미설정');note('서버에 관리자 PIN(ADMIN_PIN)이 아직 설정되지 않았어요. Netlify의 Keys and secrets에 ADMIN_PIN을 넣고 다시 배포해 주세요.')}
+  else if(e.status){dot('bad','서버 오류');note('서버에서 오류가 났어요('+e.status+'). 잠시 뒤 다시 시도해 주세요. 누른 점수는 자동으로 다시 보내요.')}
   else{dot('bad','서버 연결 안 됨');note('서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요. 누른 점수는 연결되면 자동으로 다시 보내요.')}
  }
  render();
