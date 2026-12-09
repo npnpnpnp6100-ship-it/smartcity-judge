@@ -231,6 +231,7 @@ async function pull(){
   else if(e.status){dot('bad','서버 오류');note('서버에서 오류가 났어요('+e.status+'). 잠시 뒤 다시 시도해 주세요. 누른 점수는 자동으로 다시 보내요.')}
   else{dot('bad','서버 연결 안 됨');note('서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요. 누른 점수는 연결되면 자동으로 다시 보내요.')}
  }
+ if(isAdmin()&&!PIN&&S.pinShown)return;
  render();
 }
 let timer=null;
@@ -243,7 +244,10 @@ function render(){
  const v=view();document.body.dataset.v=v;
  $('barIn').classList.toggle('wide',v==='admin');$('foot').classList.toggle('wide',v==='admin');
  $('vAdmin').hidden=v!=='admin';
- if(v==='admin'){$('vPick').hidden=$('vJudge').hidden=true;$('barT').textContent='심사 결과 관리';$('barBtn').innerHTML='';renderAdmin();return}
+ if(v==='admin'){$('vPick').hidden=$('vJudge').hidden=true;$('barT').textContent='심사 결과 관리';$('barBtn').innerHTML='';
+  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&$('vAdmin').contains(ae))return;
+  if(S.editing)return; // 설정을 고치는 중이면 저장할 때까지 화면을 그대로 둠
+  renderAdmin();return}
  const ok=!!S.slot;$('vPick').hidden=ok;$('vJudge').hidden=!ok;
  if(ok){$('barT').textContent=tch(jInfo(S.slot).name);$('barBtn').innerHTML='<button class="ghost home" id="bOut" aria-label="홈으로 돌아가기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>홈</button>';renderJudge()}
  else{$('barT').textContent='스마트도시 경진대회';$('barBtn').innerHTML='';renderPick()}
@@ -316,7 +320,7 @@ function board(){
 const f1=x=>(Math.round(x*10)/10).toFixed(1);
 
 function renderAdmin(){
- if(!S.admin){$('vAdmin').innerHTML=`<div class="wrap"><div class="box" style="margin-top:22px;text-align:center"><h2>관리자 PIN</h2><p class="muted">관리자 PIN을 입력하면 심사 결과를 볼 수 있어요.</p>
+ if(!S.admin){S.pinShown=true;$('vAdmin').innerHTML=`<div class="wrap"><div class="box" style="margin-top:22px;text-align:center"><h2>관리자 PIN</h2><p class="muted">관리자 PIN을 입력하면 심사 결과를 볼 수 있어요.</p>
   <form id="pinF" style="display:flex;gap:8px;max-width:320px;margin:0 auto"><input id="pin" type="password" inputmode="numeric" autocomplete="off" style="flex:1;font-size:18px;border:1px solid var(--line);background:#0f0f0f;color:var(--ink);border-radius:14px;padding:10px 14px;min-height:48px" aria-label="관리자 PIN"><button class="btn pri" type="submit">들어가기</button></form>
   ${S.pinErr?`<p class="err">${esc(S.pinErr)}</p>`:''}</div></div>`;return}
  const c=cfg(),B=board(),need=B.reduce((x,r)=>x+r.need,0),dn=B.reduce((x,r)=>x+r.n,0);
@@ -372,10 +376,11 @@ document.addEventListener('click',async e=>{
  if(b.id==='bSave'){const c=cfg();
   c.judges=c.judges.map((j,i)=>({name:($('jn'+i).value.trim()||JUDGES[i][0]).slice(0,20),org:$('jo'+i).value.trim().slice(0,30),team:Math.min(N,Math.max(1,parseInt($('jt'+i).value)||i+1))}));
   c.teams=c.teams.map((t,i)=>({name:($('tn'+i).value.trim()||TEAMS[i]).slice(0,30)}));
-  try{await api('admin/config',c);pull();$('sMsg').textContent='저장했어요. 심사위원 화면에도 바로 반영돼요.'}catch(_){$('sMsg').textContent='저장하지 못했어요.'}}
+  try{await api('admin/config',c);S.editing=false;pull();$('sMsg').style.color='var(--ok)';$('sMsg').textContent='저장했어요. 심사위원 화면에도 바로 반영돼요.'}catch(_){$('sMsg').textContent='저장하지 못했어요.'}}
 });
 addEventListener('hashchange',boot);
-document.addEventListener('submit',e=>{if(e.target.id!=='pinF')return;e.preventDefault();PIN=$('pin').value.trim();try{sessionStorage.setItem('sj-pin',PIN)}catch(_){}S.pinErr='';pull()});
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#aSet')){S.editing=true;const m=$('sMsg');if(m){m.style.color='var(--warn)';m.textContent='고친 내용이 있어요. ‘설정 저장’을 눌러야 반영돼요.'}}});
+document.addEventListener('submit',e=>{if(e.target.id!=='pinF')return;e.preventDefault();PIN=$('pin').value.trim();try{sessionStorage.setItem('sj-pin',PIN)}catch(_){}S.pinErr='';S.pinShown=false;pull()});
 boot();
 }
 </script>
