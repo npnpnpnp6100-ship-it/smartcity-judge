@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>스마트도시 경진대회 심사실</title>
+<meta name="description" content="디지털새싹 스마트도시 경진대회 모바일 심사 앱. 심사위원이 휴대폰에서 자기 이름을 누른 뒤 지도한 팀을 뺀 나머지 팀을 8개 항목 5단계 버튼으로 채점하면 바로 저장된다. 링크 끝에 #admin을 붙이면 관리자 페이지에서 진행 현황, 최종 점수판, 상격을 본다. 검정 바탕에 빨간 물결 띠와 스마트도시 일러스트, 둥근 카드와 입체 알약 버튼.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 대회 현장 휴대폰 채점, 크고 또렷하게, 엄지로 누르기 쉽게
+   IDEA: 연수 웹앱처럼 검정 무대 위 빨간 물결 띠, 그 위에 우리가 심사할 스마트도시
+   PICTURE: 라수와 산·파리 탑·카이로 피라미드가 선 스마트도시와 채점판 일러스트
+   COLOUR and TYPE: 검정 #0d0d0d, KT 빨강 #ff3347/#c8102e 그림자, 크림 #f6f5f0 / Pretendard 900·700
+   LAYOUT: 모바일 한 줄. 히어로 → 이름 카드. 채점은 팀 칩 → 항목 카드 → 아래 고정 바 */
+:root{color-scheme:dark;--bg:#0d0d0d;--card:#1a1a1a;--card2:#111;--line:#333;--ink:#f6f5f0;--sub:#a3a19b;--red:#ff3347;--red2:#c8102e;--ok:#5be895;--warn:#ffb648}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{margin:0;line-height:1.2;text-wrap:balance}
+button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px}
+.wide{max-width:1100px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:rgba(13,13,13,.92);backdrop-filter:blur(8px);border-bottom:1px solid #1f1f1f;padding-top:env(safe-area-inset-top)}
+.bar .in{display:flex;align-items:center;gap:10px;min-height:56px}
+.logo{display:inline-flex;align-items:center;background:#fff;border-radius:10px;padding:5px 9px;flex:none}
+.logo img{height:22px;width:auto;display:block}
+.bar .t{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .r{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.ghost.home{display:inline-flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:50%;background:#666;flex:none}.dot.on{background:var(--ok)}.dot.bad{background:var(--red)}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700;min-height:36px;white-space:nowrap}
+.note{margin:12px 0 0;background:#2a1d0c;border:1px solid #5a3d14;color:#ffd9a0;border-radius:14px;padding:10px 14px;font-size:14px}
+</style>
+<header class="bar"><div class="wrap in" id="barIn">
+  <span class="logo"><img src="data:image/png;base64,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" alt="KT cs"></span>
+  <span class="t" id="barT">스마트도시 경진대회</span>
+  <span class="r"><span class="dot" id="dot" title="연결 상태"></span><span id="barBtn"></span></span>
+</div></header>
+<div class="wrap" id="noteWrap" hidden><p class="note" id="note"></p></div>
+
+<style>
+.hero{text-align:center;padding:20px 0 0}
+.hero .k{color:var(--sub);font-weight:700;font-size:clamp(12px,3.4vw,15px);letter-spacing:-.02em;white-space:nowrap}
+.hero h1{font-size:clamp(28px,7.6vw,36px);font-weight:900;margin-top:8px;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--red);display:block}
+.band{position:relative;margin:22px 0 0;background:var(--red)}
+.band svg.w{display:block;width:100%;height:28px}
+.band .art{display:block;width:min(100%,360px);max-height:190px;height:auto;margin:-4px auto -6px}
+.pickc{background:var(--card);border:1px solid #262626;border-radius:24px;padding:20px 16px;margin:22px 0 28px}
+.pickc h2{font-size:clamp(14px,4vw,18px);font-weight:800;margin:0 4px 4px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.pickc .tap{flex:none;width:34px;height:34px;padding:6px;color:var(--red);background:#2a1215;border-radius:50%;animation:tap 1.4s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes tap{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-3px) scale(1.06)}55%{transform:translateY(2px) scale(.92);box-shadow:0 0 0 0 rgba(255,51,71,.55)}80%{box-shadow:0 0 0 9px rgba(255,51,71,0)}}
+.pickc .hint{text-align:center;margin:8px 0 16px;color:var(--sub);font-size:clamp(12px,3.4vw,14px);letter-spacing:-.02em}
+.pickc p{margin:0 4px 14px;color:var(--sub);font-size:14px}
+.names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.nm{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:78px}
+.nm b{font-size:18px;font-weight:800}.nm small{color:var(--sub);font-size:13px;line-height:1.35}
+.nm:active{transform:translateY(1px)}
+.nm[disabled]{opacity:.45;cursor:not-allowed}
+.err{color:var(--red);font-weight:800;margin:12px 4px 0}
+.pill{display:block;width:100%;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:900;font-size:17px;padding:16px;box-shadow:0 4px 0 var(--red2);text-align:center;text-decoration:none}
+.pill:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red2)}
+</style>
+<section id="vPick" hidden></section>
+
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid #262626;border-radius:18px;padding:5px;margin-top:14px}
+.seg button{border:0;background:transparent;border-radius:14px;padding:9px 6px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.seg button b{font-size:16px;font-weight:900}.seg button small{font-size:12px;color:var(--sub);font-weight:700}
+.seg button.on{background:var(--red);color:#fff;box-shadow:0 3px 0 var(--red2)}.seg button.on small{color:#ffe1e5}
+.split{display:flex;gap:14px;margin-top:12px;padding-top:10px;border-top:1px solid #2a2a2a;font-size:14px;color:var(--sub);font-weight:700}
+.split b{color:var(--ink);font-size:16px}.split .cur{color:var(--ink)}.split .cur b{color:var(--red)}
+.prog{display:flex;align-items:center;gap:10px;margin:14px 0 10px;font-size:14px;color:var(--sub);font-weight:700}
+.prog .b{flex:1;height:8px;background:#262626;border-radius:99px;overflow:hidden}.prog .b i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 18px 10px;margin:0 -18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:center;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:9px 14px;font-weight:800;font-size:15px;min-height:44px;white-space:nowrap}
+.chip.done{border-color:#2f6d4a;color:var(--ok)}
+.chip.part{border-color:#6b4d22;color:var(--warn)}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 3px 0 var(--red2)}
+.teamc{background:var(--card);border:1px solid #262626;border-radius:22px;padding:18px;margin-top:4px}
+.teamc .no{color:var(--sub);font-weight:700;font-size:14px}
+.teamc h2{font-size:clamp(24px,6.6vw,30px);font-weight:900;letter-spacing:-.02em;margin:2px 0 0;overflow-wrap:anywhere}
+.teamc .sch{color:var(--sub);font-size:14px;font-weight:600;margin:2px 0 12px}
+.teamc .row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.deck{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:800;text-decoration:none;min-height:40px}
+.big{font-size:44px;font-weight:900;line-height:1;white-space:nowrap}.big small{font-size:16px;color:var(--sub);font-weight:700}
+.lock{color:var(--warn);font-weight:800;font-size:14px;margin:10px 0 0}
+.area{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 8px}
+.area h3{font-size:19px;font-weight:900}.area span{color:var(--sub);font-size:13.5px;font-weight:700;white-space:nowrap}
+.area span b{color:var(--ink);font-size:16px}
+.item{background:var(--card);border:1px solid #262626;border-radius:20px;padding:14px;margin-bottom:10px}
+.item.set{border-color:#3a3a3a}
+.item h4{font-size:17px;font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.item h4 span{color:var(--sub);font-weight:700;font-size:14px;white-space:nowrap}
+.item h4 span b{color:var(--red);font-size:17px}
+.item p{margin:4px 0 12px;color:var(--sub);font-size:13.5px;line-height:1.45}
+.lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.lv button{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--card2);border-radius:14px;min-height:58px;padding:4px 2px}
+.lv button b{font-size:20px;font-weight:900;line-height:1.1}
+.lv button small{font-size:11px;color:var(--sub);white-space:nowrap;letter-spacing:-.03em}
+.lv button.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 3px 0 var(--red2)}
+.lv button.on small{color:#ffe1e5}
+.lv button[disabled]{opacity:.5;cursor:not-allowed}
+.spacer{height:calc(96px + env(safe-area-inset-bottom))}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(13,13,13,.94);backdrop-filter:blur(8px);border-top:1px solid #1f1f1f;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.dock .in{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.dock .mid{text-align:center;font-size:12.5px;color:var(--sub);font-weight:700;line-height:1.25;min-width:84px}
+.dock .mid b{display:block;color:var(--ink);font-size:22px;font-weight:900}
+.nav{border:0;border-radius:999px;font-weight:900;font-size:15px;min-height:50px;padding:0 12px}
+.nav.prev{background:var(--card);border:1px solid var(--line)}
+.nav.next{background:var(--red);color:#fff;box-shadow:0 3px 0 var(--red2)}
+.nav[disabled]{opacity:.35;cursor:not-allowed;box-shadow:none}
+</style>
+<section id="vJudge" hidden></section>
+
+<style>
+.adm h1{font-size:clamp(26px,5vw,36px);font-weight:900;margin:22px 0 4px}
+.adm .lead{color:var(--sub);margin:0 0 14px}
+.links{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.links a{flex:none;text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid #262626;border-radius:18px;padding:12px 16px}
+.kpi b{display:block;font-size:clamp(24px,5vw,32px);font-weight:900}.kpi span{font-size:13.5px;color:var(--sub)}
+.box{background:var(--card);border:1px solid #262626;border-radius:22px;padding:18px;margin-bottom:16px}
+.box h2{font-size:21px;font-weight:900}
+.box .muted{color:var(--sub);font-size:13.5px;margin:4px 0 12px}
+.rk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 2px;border-top:1px solid #262626}
+.rk:first-of-type{border-top:0}
+.rk .n{font-size:24px;font-weight:900;text-align:center}
+.rk .nm2{font-weight:800;font-size:16px;overflow-wrap:anywhere}
+.rk .scl{display:block;color:var(--sub);font-weight:600;font-size:12.5px;margin-top:1px}
+.rk .sc{text-align:right;font-size:24px;font-weight:900;white-space:nowrap}
+.rk .meta{grid-column:2/4;display:flex;gap:6px 12px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.rk .bar2{grid-column:2/4;height:6px;background:#262626;border-radius:99px;overflow:hidden}.rk .bar2 i{display:block;height:100%;background:var(--red)}
+.aw{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12.5px;font-weight:800;background:#2a2a2a;color:var(--ink);white-space:nowrap}
+.aw.a1{background:#f0b429;color:#2b1d00}.aw.a2{background:#c9d1dc;color:#1b2333}.aw.a3{background:#d99a6c;color:#2b1405}
+table{border-collapse:collapse;width:100%}
+.mx th,.mx td{padding:8px 6px;border-bottom:1px solid #262626;text-align:center;font-size:13px;white-space:nowrap}
+.mx th{color:var(--sub);font-weight:700}
+.mx td:first-child,.mx th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+.mx .own{color:#666}.mx .part{color:var(--warn);font-weight:800}.mx .ok{color:var(--ok);font-weight:800}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:10px 16px;font-weight:800;font-size:14px;min-height:44px}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 3px 0 var(--red2)}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px 14px;margin-top:10px}
+.form label{display:flex;gap:8px;align-items:center;font-size:14px}
+.form label>span{width:2.6em;flex:none;color:var(--sub);font-weight:700}
+.form input{flex:1;font-size:16px;border:1px solid var(--line);background:#0f0f0f;border-radius:12px;padding:9px 12px;min-height:44px}
+.form input.t{flex:0 0 64px}
+.form h3{grid-column:1/-1;font-size:15px;margin-top:8px}
+.msg{font-size:14px;color:var(--ok);font-weight:800;margin-top:8px;min-height:1.4em}
+</style>
+<section id="vAdmin" class="adm" hidden></section>
+
+<footer class="wrap" style="text-align:center;color:#6d6b66;font-size:12.5px;padding:8px 18px 26px" id="foot">ⓒ 2026 KT cs 디지털새싹 경진대회</footer>
+
+<script>
+{
+const N=12;
+const TEAMS=['외간POWER팀','AI(아이)가능포','경운AIR시티랩','노을품은창호','스마트신항','대청초등학교','증산친구들','상상을 현실로','디지털관동','생각한스푼','경남영재키움프로젝트','누리알찬'];
+const LINKS=['v58kk1k726ng59s','kvgqjayeegsusue','ujj9efmkfm1f9mk','kzzpwo8leeq87ni','500ixfut87su009','v4nt7odliyogyzo','hmfo3cqzpqjrokr','i7nussh59w9jgy3','tjo3jojduyd4k0n','j8gdzt1njurl3at','gt0lph125zkmhlu','6kqtfcq7dc3grpf'].map(x=>'https://canva.link/'+x);
+const ITEMS=[
+ {k:'p1',a:'제작',n:'문제 해결 적합성',d:'추첨 문제의 원인과 피해를 정확히 이해하고, 위기에 직접 대응하는 해결책을 제시하였다.',m:20},
+ {k:'p2',a:'제작',n:'AI·IoT 기술 활용',d:'감지·판단·작동의 흐름을 체계적으로 설계하고, 기술을 문제 해결에 적절히 활용하였다.',m:20},
+ {k:'p3',a:'제작',n:'작동 구현 완성도',d:'설계한 기능이 실제로 작동하며, 모형의 완성도가 높다.',m:15},
+ {k:'p4',a:'제작',n:'창의성 및 미래 도시 비전',d:'위기를 예방하는 미래 도시의 모습을 독창적인 아이디어로 제시하였다.',m:10},
+ {k:'p5',a:'제작',n:'팀 협업',d:'팀원 전원이 역할을 분담하여 제작에 적극 참여하였다.',m:5},
+ {k:'q1',a:'발표',n:'발표 자료 구성',d:'제목·AI 조감도·작동 영상 3장을 모두 갖추고, 내용을 한눈에 이해할 수 있도록 구성하였다.',m:10},
+ {k:'q2',a:'발표',n:'전달력',d:'문제, 해결 방법, 기대 효과를 논리적인 흐름으로 명확하게 전달하였다.',m:10},
+ {k:'q3',a:'발표',n:'발표 태도',d:'바른 자세와 또렷한 목소리로 자신감 있게 발표하고, 제한 시간 2분을 준수하였다.',m:10}];
+const LV=['매우우수','우수','보통','미흡','매우미흡'],LF=[1,.8,.6,.4,.2];
+const AREAS=[['제작','10:30~15:00 제작 현장',70],['발표','16:00~16:20 심사 회의',30]];
+const AWARDS=['대상','최우수상','우수상','미래 혁신상','미래 혁신상','미래 혁신상','미래 혁신상','미래 혁신상','창의 인재상','창의 인재상','스마트 리더상','스마트 리더상'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+
+const S={admin:false,pinErr:'',cfg:null,scores:{},claims:{},slot:ls.get('sj-slot'),team:null,area:ls.get('sj-area')||(new Date().getHours()*60+new Date().getMinutes()>=15*60+30?'발표':'제작'),save:'',err:''};
+const JUDGES=[['이상혁','외간초등학교'],['김도정','능포초등학교'],['홍현주','경운초등학교'],['박시온','창호초등학교'],['이운희','진해신항초등학교'],['이규빈','대청초등학교'],['박창민','서창초등학교'],['박현성','김해신안초등학교'],['박성호','관동초등학교'],['윤태영','석산초등학교'],['정동준','한림초등학교'],['이승우','부곡초등학교 학포분교장']];
+const defCfg=()=>({teams:TEAMS.map((n,i)=>({name:n})),judges:JUDGES.map(([name,org],i)=>({name,org,team:i+1})),locked:false});
+const cfg=()=>{const d=defCfg(),c=S.cfg||{};return{teams:d.teams.map((t,i)=>({...t,...(c.teams||[])[i]})),judges:d.judges.map((j,i)=>({...j,...(c.judges||[])[i]})),locked:!!c.locked}};
+const tch=n=>/선생님/.test(n)?n:n+' 선생님';
+const tSchool=t=>(cfg().judges.find(j=>+j.team===t)||{}).org||JUDGES[t-1][1];
+const tName=t=>cfg().teams[t-1]?.name||`${t}팀`, tFull=t=>`${t}팀 ${tName(t)}`, jInfo=j=>cfg().judges[j-1];
+const sid=(j,t)=>`j${j}-t${t}`, sc=(j,t)=>(S.scores[sid(j,t)]||{}).s||{};
+const sum=(s,a)=>ITEMS.filter(i=>!a||i.a===a).reduce((x,i)=>x+(+s[i.k]||0),0);
+const filled=(s,a)=>ITEMS.filter(i=>(!a||i.a===a)&&s[i.k]!=null).length;
+const cnt=a=>ITEMS.filter(i=>i.a===a).length;
+const myTeams=j=>{const own=+jInfo(j).team;return Array.from({length:N},(_,i)=>i+1).filter(t=>t!==own)};
+
+/* 서버 저장소 (Netlify Functions /api) */
+const DEV=(()=>{let d=ls.get('sj-dev');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('sj-dev',d)}return d})();
+const isAdmin=()=>/\/admin\/?$/.test(location.pathname)||location.hash==='#admin';
+let PIN=(()=>{try{return sessionStorage.getItem('sj-pin')||''}catch(_){return ''}})();
+async function api(path,body){
+ const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',...(PIN?{'x-admin-pin':PIN}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+ const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||r.status);e.status=r.status;throw e}return j;
+}
+function dot(state,title){const d=$('dot');d.className='dot '+(state||'');d.title=title}
+function note(t){$('noteWrap').hidden=!t;$('note').textContent=t||''}
+let dirty=false,sending=null;
+function mine(){const o={};for(const t of myTeams(S.slot)){const s=sc(S.slot,t);if(Object.keys(s).length)o[t]=s}return o}
+async function pushScores(){ // 이 심사위원의 점수 전체를 보냄(순서대로, 마지막 값이 이김)
+ dirty=true;if(sending)return sending;
+ sending=(async()=>{try{while(dirty){dirty=false;await api('scores',{judge:S.slot,device:DEV,scores:mine()})}S.save='저장됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});dot('on','서버 연결됨')}
+  catch(e){dirty=true;S.save=e.status===409?'다른 기기에서 쓰는 이름이에요':e.status===423?'채점이 마감됐어요':'저장 실패 · 자동으로 다시 보내요';dot('bad','저장 실패')}
+  finally{sending=null;const st=$('saveSt');if(st)st.textContent=S.save}})();
+ return sending;
+}
+async function pull(){
+ try{
+  if(isAdmin()){if(!PIN)return;const d=await api('admin');S.cfg=d.cfg;S.claims=d.claims||{};S.scores={};
+   for(const [j,m] of Object.entries(d.scores||{}))for(const [t,s] of Object.entries(m||{}))S.scores[sid(+j,+t)]={judge:+j,team:+t,s};S.admin=true}
+  else{const d=await api('state?device='+encodeURIComponent(DEV)+(S.slot?'&judge='+S.slot:''));S.cfg=d.cfg;S.claims=d.claims||{};
+   if(S.slot&&S.claims[S.slot]&&!S.claims[S.slot].mine){S.err=`${tch(jInfo(S.slot).name)} 자리는 다른 기기에서 쓰고 있어요. 관리자에게 해제를 요청해 주세요.`;S.slot=null;ls.set('sj-slot',null)}
+   if(S.slot&&!dirty&&!sending&&d.mine){for(const k of Object.keys(S.scores))if(k.startsWith('j'+S.slot+'-'))delete S.scores[k];for(const [t,s] of Object.entries(d.mine))S.scores[sid(S.slot,+t)]={judge:S.slot,team:+t,s}}
+   if(dirty&&!sending)pushScores()}
+  dot('on','서버 연결됨');note('');
+ }catch(e){
+  if(e.status===401){PIN='';try{sessionStorage.removeItem('sj-pin')}catch(_){}S.admin=false;S.pinErr='PIN이 맞지 않아요.'}
+  else{dot('bad','서버 연결 안 됨');note('서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요. 누른 점수는 연결되면 자동으로 다시 보내요.')}
+ }
+ render();
+}
+let timer=null;
+function boot(){render();pull();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)pull()},isAdmin()?3000:8000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+
+/* 화면 */
+const view=()=>isAdmin()?'admin':'judge';
+function render(){
+ const v=view();document.body.dataset.v=v;
+ $('barIn').classList.toggle('wide',v==='admin');$('foot').classList.toggle('wide',v==='admin');
+ $('vAdmin').hidden=v!=='admin';
+ if(v==='admin'){$('vPick').hidden=$('vJudge').hidden=true;$('barT').textContent='심사 결과 관리';$('barBtn').innerHTML='';renderAdmin();return}
+ const ok=!!S.slot;$('vPick').hidden=ok;$('vJudge').hidden=!ok;
+ if(ok){$('barT').textContent=tch(jInfo(S.slot).name);$('barBtn').innerHTML='<button class="ghost home" id="bOut" aria-label="홈으로 돌아가기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>홈</button>';renderJudge()}
+ else{$('barT').textContent='스마트도시 경진대회';$('barBtn').innerHTML='';renderPick()}
+}
+
+const ART=`<svg class="art" viewBox="0 0 420 250" role="img" aria-label="라수와의 산, 파리의 탑, 카이로의 피라미드가 있는 스마트도시와 채점판">
+ <g stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M18 214 L78 112 L104 150 L122 128 L170 214 Z" fill="#f6f5f0"/><path d="M78 112 L92 136 L82 132 L72 142 L66 132 Z" fill="#fff" stroke-width="2.5"/>
+  <path d="M292 214 L344 140 L396 214 Z" fill="#ffd27a"/><path d="M344 140 L356 214" fill="none" stroke-width="2"/>
+  <path d="M232 214 C240 180 246 140 250 70 C254 140 260 180 268 214 Z" fill="#f6f5f0"/><path d="M240 170 H260 M244 130 H256" fill="none"/><path d="M250 70 V52" fill="none"/><circle cx="250" cy="48" r="4" fill="#5be895"/>
+  <rect x="150" y="150" width="34" height="64" rx="5" fill="#ff8a96"/><rect x="186" y="128" width="40" height="86" rx="5" fill="#f6f5f0"/><rect x="272" y="160" width="28" height="54" rx="5" fill="#ff8a96"/>
+  <path d="M194 142 h8 M210 142 h8 M194 158 h8 M210 158 h8 M194 174 h8 M210 174 h8 M158 164 h6 M170 164 h6 M158 180 h6 M170 180 h6" fill="none" stroke-width="2.5"/>
+  <path d="M200 112 a12 12 0 0 1 12 0 M195 104 a22 22 0 0 1 22 0" fill="none" stroke="#f6f5f0" stroke-width="3"/>
+  <path d="M10 214 H410" fill="none"/>
+  <g transform="rotate(-6 120 196)"><rect x="70" y="150" width="104" height="96" rx="12" fill="#f6f5f0"/><rect x="100" y="142" width="44" height="18" rx="6" fill="#111"/>
+   <path d="M86 182 l8 8 l14 -16 M86 210 l8 8 l14 -16" fill="none" stroke="#ff3347" stroke-width="4"/><path d="M122 186 h36 M122 214 h28" fill="none" stroke-width="3.5"/></g>
+ </g>
+ <g font-family="Pretendard,sans-serif" font-weight="800" font-size="13" text-anchor="middle">
+  <rect x="50" y="78" width="58" height="22" rx="11" fill="#111"/><text x="79" y="94" fill="#5be895">라수와</text>
+  <rect x="226" y="14" width="48" height="22" rx="11" fill="#111"/><text x="250" y="30" fill="#ffb648">파리</text>
+  <rect x="318" y="106" width="54" height="22" rx="11" fill="#111"/><text x="345" y="122" fill="#ff8a96">카이로</text>
+ </g></svg>`;
+const WAVE_T='<svg class="w" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28 V14 C60 0 120 26 200 12 C270 0 330 22 400 8 V28 Z" fill="#ff3347"/></svg>';
+const WAVE_B='<svg class="w" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 V14 C70 28 140 4 210 16 C280 28 340 6 400 18 V0 Z" fill="#ff3347"/></svg>';
+
+function renderPick(){
+ const c=cfg();
+ $('vPick').innerHTML=`<div class="wrap hero"><div class="k">2026 KT cs 디지털새싹 · 스마트도시 경진대회 심사</div>
+  <h1>오늘의 심사위원은<em>바로 선생님입니다</em></h1></div>
+ <div class="band" style="background:transparent">${WAVE_T}<div style="background:var(--red)">${ART}</div>${WAVE_B}</div>
+ <div class="wrap"><div class="pickc"><h2 class="pickh"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.5V5a1.6 1.6 0 0 1 3.2 0v5.2m0-1.1a1.6 1.6 0 0 1 3.2 0v1.6m0-.8a1.6 1.6 0 0 1 3.2 0v4.6c0 3.4-2.4 6-5.8 6h-.6c-2.2 0-3.6-1-4.8-2.8L4.6 14a1.6 1.6 0 0 1 2.6-1.8L9 14.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>심사위원 선생님을 선택해 주세요</span></h2>
+  <p class="hint">내 이름을 누르면 지도한 팀을 뺀 ${N-1}개 팀 채점표가 열려요.<br>이 휴대폰에서 계속 기억해요.</p>
+  <div class="names">${c.judges.map((j,i)=>{const n=i+1,cl=S.claims[n],taken=cl&&!cl.mine;
+   return `<button class="nm" data-slot="${n}" ${taken?'disabled':''}><b>${esc(j.name)}</b><small>${j.org?esc(j.org)+'<br>':''}${+j.team}팀 지도교사${taken?' · 사용 중':''}</small></button>`}).join('')}</div>
+  ${S.err?`<p class="err">${esc(S.err)}</p>`:''}</div></div>`;
+}
+
+function renderJudge(){
+ const j=S.slot,teams=myTeams(j),c=cfg(),A=S.area,nA=cnt(A);
+ if(!teams.includes(S.team))S.team=teams.find(t=>filled(sc(j,t),A)<nA)||teams[0];
+ const done=teams.filter(t=>filled(sc(j,t),A)===nA).length,s=sc(j,S.team),idx=teams.indexOf(S.team),lock=c.locked;
+ const [,when,max]=AREAS.find(x=>x[0]===A);
+ $('vJudge').innerHTML=`<div class="wrap">
+ <div class="seg" role="tablist" aria-label="심사 영역">${AREAS.map(([a,w])=>{const d=teams.filter(t=>filled(sc(j,t),a)===cnt(a)).length;
+  return `<button role="tab" data-area="${a}" aria-selected="${a===A}" class="${a===A?'on':''}"><b>${a} 심사</b><small>${w.split(' ')[0]} · ${d}/${teams.length}팀</small></button>`}).join('')}</div>
+ <div class="prog">${A} 완료 ${done}/${teams.length}<span class="b"><i style="width:${done/teams.length*100}%"></i></span></div>
+ <div class="chips" id="chips">${teams.map(t=>{const f=filled(sc(j,t),A);return `<button class="chip ${t===S.team?'on':''} ${f===nA?'done':f?'part':''}" data-team="${t}">${t}팀${f===nA?' ✓':''}</button>`}).join('')}</div>
+ <div class="teamc"><div class="no">${S.team}팀</div><h2>${esc(tName(S.team))}</h2><div class="sch">${esc(tSchool(S.team))}</div>
+  <div class="row"><a class="deck" href="${LINKS[S.team-1]}" target="_blank" rel="noopener">발표 자료 보기 ↗</a><div class="big">${sum(s)}<small> /100</small></div></div>
+  <div class="split"><span class="${A==='제작'?'cur':''}">제작 <b>${sum(s,'제작')}</b>/70</span><span class="${A==='발표'?'cur':''}">발표 <b>${sum(s,'발표')}</b>/30</span></div>
+  ${lock?'<p class="lock">채점이 마감되었어요. 바꾸려면 관리자에게 문의해 주세요.</p>':''}</div>
+ <div class="area"><h3>${A}</h3><span>${when} · <b>${sum(s,A)}</b>/${max}</span></div>
+ ${ITEMS.filter(i=>i.a===A).map(i=>`<div class="item ${s[i.k]!=null?'set':''}"><h4>${i.n}<span>${s[i.k]!=null?`<b>${s[i.k]}</b>`:'–'} / ${i.m}</span></h4><p>${i.d}</p>
+  <div class="lv" role="group" aria-label="${i.n}">${LF.map((f,k)=>{const v=Math.round(i.m*f);return `<button data-k="${i.k}" data-v="${v}" class="${s[i.k]===v?'on':''}" aria-pressed="${s[i.k]===v}" ${lock?'disabled':''}><b>${v}</b><small>${LV[k]}</small></button>`}).join('')}</div></div>`).join('')}
+ <div class="spacer"></div></div>
+ <div class="dock"><div class="wrap in"><button class="nav prev" data-go="-1" ${idx>0?'':'disabled'}>← 이전</button>
+  <div class="mid"><b>${filled(s,A)}/${nA}</b><span id="saveSt">${esc(S.save||'선택하면 저장')}</span></div>
+  <button class="nav next" data-go="1" ${idx<teams.length-1?'':'disabled'}>다음 팀 →</button></div></div>`;
+ const on=$('chips')?.querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+
+function board(){
+ const rows=Array.from({length:N},(_,i)=>{const t=i+1;let n=0,p=0,q=0,part=0,need=0;
+  for(let j=1;j<=N;j++){if(+jInfo(j).team===t)continue;need++;const s=sc(j,t),f=filled(s);if(f===ITEMS.length){n++;p+=sum(s,'제작');q+=sum(s,'발표')}else if(f)part++}
+  const P=n?p/n:0,Q=n?q/n:0;return{t,n,part,need,P,Q,T:P+Q}});
+ const r=rows.filter(x=>x.n).sort((a,b)=>b.T-a.T||b.P-a.P);
+ r.forEach((x,i)=>{const p=r[i-1];x.rank=p&&p.T===x.T&&p.P===x.P?p.rank:i+1});
+ return r.concat(rows.filter(x=>!x.n));
+}
+const f1=x=>(Math.round(x*10)/10).toFixed(1);
+
+function renderAdmin(){
+ if(!S.admin){$('vAdmin').innerHTML=`<div class="wrap"><div class="box" style="margin-top:22px;text-align:center"><h2>관리자 PIN</h2><p class="muted">관리자 PIN을 입력하면 심사 결과를 볼 수 있어요.</p>
+  <form id="pinF" style="display:flex;gap:8px;max-width:320px;margin:0 auto"><input id="pin" type="password" inputmode="numeric" autocomplete="off" style="flex:1;font-size:18px;border:1px solid var(--line);background:#0f0f0f;color:var(--ink);border-radius:14px;padding:10px 14px;min-height:48px" aria-label="관리자 PIN"><button class="btn pri" type="submit">들어가기</button></form>
+  ${S.pinErr?`<p class="err">${esc(S.pinErr)}</p>`:''}</div></div>`;return}
+ const c=cfg(),B=board(),need=B.reduce((x,r)=>x+r.need,0),dn=B.reduce((x,r)=>x+r.n,0);
+ $('vAdmin').innerHTML=`<div class="wrap wide">
+ <h1>심사 결과 관리</h1><p class="lead">점수는 심사위원이 누르는 즉시 서버에 저장되고, 이 화면은 3초마다 새로 고쳐져요.</p>
+ <nav class="links"><a href="#admin" data-jump="aBoard">최종 점수판</a><a href="#admin" data-jump="aMx">진행 현황</a><a href="#admin" data-jump="aSet">심사위원·팀 설정</a></nav>
+ <div class="kpis"><div class="kpi"><b>${dn}/${need}</b><span>완료된 채점표</span></div><div class="kpi"><b>${Object.keys(S.claims).length}/${N}</b><span>접속한 심사위원</span></div>
+  <div class="kpi"><b>${B.filter(r=>r.n).length}/${N}</b><span>점수가 나온 팀</span></div><div class="kpi"><b style="color:${c.locked?'var(--red)':'var(--ok)'}">${c.locked?'마감':'진행 중'}</b><span>채점 상태</span></div></div>
+ <section class="box" id="aBoard"><h2>최종 점수판</h2>
+  <p class="muted">심사위원별 합계(8개 항목을 모두 채운 채점표)의 평균으로 순위를 정해요. 동점이면 제작 점수가 높은 팀이 위예요. 상격은 운영계획서 시상 인원에 순위를 맞춘 안이에요.</p>
+  ${B.map(r=>`<div class="rk"><div class="n">${r.rank||'–'}</div><div class="nm2">${r.t}팀 ${esc(tName(r.t))} ${r.rank?`<span class="aw ${r.rank<=3?'a'+r.rank:''}">${AWARDS[r.rank-1]||''}</span>`:''}<small class="scl">${esc(tSchool(r.t))}</small></div><div class="sc">${r.n?f1(r.T):'–'}</div>
+   <div class="bar2"><i style="width:${r.T}%"></i></div><div class="meta"><span>제작 ${r.n?f1(r.P):'–'}/70</span><span>발표 ${r.n?f1(r.Q):'–'}/30</span><span>심사 ${r.n}/${r.need}${r.part?` <b style="color:var(--warn)">+${r.part} 작성 중</b>`:''}</span></div></div>`).join('')}
+  <div class="btns"><button class="btn pri" id="bCsv">점수판 CSV 저장</button><button class="btn" id="bCsv2">채점 상세 CSV</button><button class="btn" id="bCopy">점수판 복사</button><button class="btn" id="bReset">시험 점수 모두 지우기</button><button class="btn" id="bLock">${c.locked?'채점 마감 풀기':'채점 마감하기'}</button></div>
+  <p class="msg" id="aMsg"></p></section>
+ <section class="box" id="aMx"><h2>심사위원별 진행 현황</h2><p class="muted">숫자는 그 심사위원이 준 총점, 주황은 아직 다 채우지 않은 항목 수예요. 표는 옆으로 밀어 볼 수 있어요.</p>
+  <div class="scroll"><table class="mx"><thead><tr><th>심사위원</th>${Array.from({length:N},(_,i)=>`<th>${i+1}팀</th>`).join('')}<th>완료</th><th>기기</th></tr></thead><tbody>
+  ${c.judges.map((jj,i)=>{const j=i+1,own=+jj.team;let d=0;const cells=Array.from({length:N},(_,k)=>{const t=k+1;if(t===own)return '<td class="own">지도교사</td>';const s=sc(j,t),f=filled(s);if(f===ITEMS.length){d++;return `<td class="ok">${sum(s)}</td>`}return f?`<td class="part">${f}/8</td>`:'<td class="own">–</td>'}).join('');
+   return `<tr><td><b>${esc(jj.name)}</b></td>${cells}<td>${d}/${N-1}</td><td>${S.claims[j]?`<button class="ghost" data-free="${j}">해제</button>`:'<span style="color:#666">미접속</span>'}</td></tr>`}).join('')}
+  </tbody></table></div><p class="muted" style="margin-top:10px">‘해제’는 심사위원이 휴대폰을 바꿀 때 눌러요(새 휴대폰에서 이름을 다시 누르면 돼요). 입력한 점수는 지워지지 않아요.</p></section>
+ <section class="box" id="aSet"><h2>심사위원·팀 설정</h2><p class="muted">지도 팀 번호의 팀은 그 선생님(지도교사) 채점표에서 빠져요.</p>
+  <div class="form"><h3>심사위원 (이름 · 소속 · 지도 팀)</h3>${c.judges.map((j,i)=>`<label><span>${i+1}</span><input id="jn${i}" value="${esc(j.name)}" maxlength="20" aria-label="${i+1}번 이름"><input id="jo${i}" value="${esc(j.org)}" maxlength="30" placeholder="소속" aria-label="${i+1}번 소속"><input class="t" id="jt${i}" type="number" min="1" max="${N}" value="${+j.team}" aria-label="${i+1}번 지도 팀"></label>`).join('')}
+   <h3>팀 이름</h3>${c.teams.map((t,i)=>`<label><span>${i+1}팀</span><input id="tn${i}" value="${esc(t.name)}" maxlength="30"></label>`).join('')}</div>
+  <div class="btns"><button class="btn pri" id="bSave">설정 저장</button></div><p class="msg" id="sMsg"></p></section></div>`;
+}
+
+function boardRows(){return [['순위','팀','제작(70)','발표(30)','총점(100)','완료 심사','상격(안)'],...board().map(r=>[r.rank||'',tFull(r.t),r.n?f1(r.P):'',r.n?f1(r.Q):'',r.n?f1(r.T):'',`${r.n}/${r.need}`,r.rank?AWARDS[r.rank-1]:''])]}
+function detailRows(){const o=[['심사위원','소속','팀',...ITEMS.map(i=>`${i.n}(${i.m})`),'제작','발표','합계']];
+ for(let j=1;j<=N;j++)for(const t of myTeams(j)){const s=sc(j,t);if(!filled(s))continue;o.push([jInfo(j).name,jInfo(j).org,tFull(t),...ITEMS.map(i=>s[i.k]??''),sum(s,'제작'),sum(s,'발표'),sum(s)])}return o}
+const csv=rows=>'﻿'+rows.map(r=>r.map(v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+function saveFile(name,rows){const m=$('aMsg');try{const u=URL.createObjectURL(new Blob([csv(rows)],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);m.style.color='var(--ok)';m.textContent='파일을 저장했어요.'}catch(_){m.style.color='var(--warn)';m.textContent='파일 저장이 안 돼요. ‘점수판 복사’를 써 주세요.'}}
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button,a');if(!b)return;
+ if(b.dataset.jump){e.preventDefault();$(b.dataset.jump).scrollIntoView({behavior:'smooth'});return}
+ if(b.dataset.slot){const n=+b.dataset.slot;S.err='';
+  if(S.claims[n]&&!S.claims[n].mine){S.err='이미 다른 기기에서 쓰는 이름이에요.';render();return}
+  try{await api('claim',{judge:n,device:DEV});S.slot=n;ls.set('sj-slot',n);S.team=null;S.scores={};render();window.scrollTo(0,0);pull()}
+  catch(e){S.err=e.status===409?'이미 다른 기기에서 쓰는 이름이에요. 관리자에게 해제를 요청해 주세요.':'서버에 연결하지 못했어요. 다시 눌러 주세요.';render()}return}
+ if(b.id==='bOut'){S.slot=null;ls.set('sj-slot',null);render();window.scrollTo(0,0);return}
+ if(b.dataset.area){S.area=b.dataset.area;ls.set('sj-area',S.area);S.team=null;S.save='';render();window.scrollTo({top:0,behavior:'smooth'});return}
+ if(b.dataset.team){S.team=+b.dataset.team;S.save='';render();window.scrollTo({top:0,behavior:'smooth'});return}
+ if(b.dataset.go){const ts=myTeams(S.slot),nx=ts[ts.indexOf(S.team)+ +b.dataset.go];if(nx){S.team=nx;S.save='';render();window.scrollTo({top:0,behavior:'smooth'})}return}
+ if(b.dataset.k){if(cfg().locked)return;const j=S.slot,t=S.team,id=sid(j,t),cur={...sc(j,t)},v=+b.dataset.v;
+  if(cur[b.dataset.k]===v)delete cur[b.dataset.k];else cur[b.dataset.k]=v;
+  const y=scrollY;S.scores[id]={judge:j,team:t,s:cur};S.save='저장 중…';render();scrollTo(0,y);pushScores();return}
+ if(b.dataset.free){api('admin/free',{judge:+b.dataset.free}).then(pull).catch(()=>{});return}
+ if(b.id==='bLock'){const c=cfg();c.locked=!c.locked;api('admin/config',c).then(pull).catch(()=>{});return}
+ if(b.id==='bReset'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 모든 점수·접속 삭제';b.style.borderColor='var(--red)';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='시험 점수 모두 지우기';b.style.borderColor=''}},5000);return}
+  try{await api('admin/reset',{confirm:'RESET'});$('aMsg').style.color='var(--ok)';$('aMsg').textContent='모든 점수와 접속 기록을 지웠어요.'}catch(_){$('aMsg').style.color='var(--warn)';$('aMsg').textContent='지우지 못했어요.'}pull();return}
+ if(b.id==='bCsv')return saveFile('스마트도시 경진대회 최종 점수판.csv',boardRows());
+ if(b.id==='bCsv2')return saveFile('스마트도시 경진대회 채점 상세.csv',detailRows());
+ if(b.id==='bCopy'){const m=$('aMsg');try{await navigator.clipboard.writeText(boardRows().map(r=>r.join('\t')).join('\n'));m.style.color='var(--ok)';m.textContent='복사했어요. 엑셀이나 한글 표에 붙여 넣으세요.'}catch(_){m.style.color='var(--warn)';m.textContent='복사가 막힌 화면이에요.'}return}
+ if(b.id==='bSave'){const c=cfg();
+  c.judges=c.judges.map((j,i)=>({name:($('jn'+i).value.trim()||JUDGES[i][0]).slice(0,20),org:$('jo'+i).value.trim().slice(0,30),team:Math.min(N,Math.max(1,parseInt($('jt'+i).value)||i+1))}));
+  c.teams=c.teams.map((t,i)=>({name:($('tn'+i).value.trim()||TEAMS[i]).slice(0,30)}));
+  try{await api('admin/config',c);pull();$('sMsg').textContent='저장했어요. 심사위원 화면에도 바로 반영돼요.'}catch(_){$('sMsg').textContent='저장하지 못했어요.'}}
+});
+addEventListener('hashchange',boot);
+document.addEventListener('submit',e=>{if(e.target.id!=='pinF')return;e.preventDefault();PIN=$('pin').value.trim();try{sessionStorage.setItem('sj-pin',PIN)}catch(_){}S.pinErr='';pull()});
+boot();
+}
+</script>
+</body>
+</html>

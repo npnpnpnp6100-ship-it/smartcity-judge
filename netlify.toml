@@ -1,0 +1,9 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+# 주소/admin 으로 관리자 화면 열기
+[[redirects]]
+  from = "/admin"
+  to = "/index.html"
+  status = 200
