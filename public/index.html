@@ -176,15 +176,15 @@ const ITEMS=[
  {k:'p5',a:'제작',n:'팀 협업',d:'팀원 전원이 역할을 분담하여 제작에 적극 참여하였다.',m:5},
  {k:'q1',a:'발표',n:'발표 자료 구성',d:'제목·AI 조감도·작동 영상 3장을 모두 갖추고, 내용을 한눈에 이해할 수 있도록 구성하였다.',m:10},
  {k:'q2',a:'발표',n:'전달력',d:'문제, 해결 방법, 기대 효과를 논리적인 흐름으로 명확하게 전달하였다.',m:10},
- {k:'q3',a:'발표',n:'발표 태도',d:'바른 자세와 또렷한 목소리로 자신감 있게 발표하고, 제한 시간 2분을 준수하였다.',m:10}];
+ {k:'q3',a:'발표',n:'발표 태도',d:'바른 자세와 또렷한 목소리로 자신감 있게 발표하고, 제한 시간 5분을 준수하였다.',m:10}];
 const LV=['매우우수','우수','보통','미흡','매우미흡'],LF=[1,.8,.6,.4,.2];
-const AREAS=[['제작','10:30~15:00 제작 현장',70],['발표','16:00~16:20 심사 회의',30]];
+const AREAS=[['제작','~14:50 제작 현장',70],['발표','15:00~ 발표 심사',30]];
 const AWARDS=['대상','최우수상','우수상','미래 혁신상','미래 혁신상','미래 혁신상','미래 혁신상','미래 혁신상','창의 인재상','창의 인재상','스마트 리더상','스마트 리더상'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 
-const S={admin:false,pinErr:'',cfg:null,scores:{},claims:{},slot:ls.get('sj-slot'),team:null,area:ls.get('sj-area')||(new Date().getHours()*60+new Date().getMinutes()>=15*60+30?'발표':'제작'),save:'',err:''};
+const S={admin:false,pinErr:'',cfg:null,scores:{},claims:{},slot:ls.get('sj-slot'),team:null,area:ls.get('sj-area')||(new Date().getHours()*60+new Date().getMinutes()>=14*60+50?'발표':'제작'),save:'',err:''};
 const JUDGES=[['이상혁','외간초등학교'],['김도정','능포초등학교'],['홍현주','경운초등학교'],['박시온','창호초등학교'],['이운희','진해신항초등학교'],['이규빈','대청초등학교'],['박창민','서창초등학교'],['박현성','김해신안초등학교'],['박성호','관동초등학교'],['윤태영','석산초등학교'],['정동준','한림초등학교'],['이승우','부곡초등학교 학포분교장']];
 const defCfg=()=>({teams:TEAMS.map((n,i)=>({name:n})),judges:JUDGES.map(([name,org],i)=>({name,org,team:i+1})),locked:false});
 const cfg=()=>{const d=defCfg(),c=S.cfg||{};return{teams:d.teams.map((t,i)=>({...t,...(c.teams||[])[i]})),judges:d.judges.map((j,i)=>({...j,...(c.judges||[])[i]})),locked:!!c.locked}};
